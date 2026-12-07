@@ -3,13 +3,15 @@ module SessionsHelper
     return "ログインするとイベント一覧に進みます。" if path.blank?
 
     route = recognize_local_path(path)
-    case route&.values_at(:controller, :action)
-    when %w[events index]
+    return "ログインすると元の画面に戻ります。" if route.nil? || route[:format]
+
+    case route.values_at(:controller, :action)
+    when %w[events index], %w[sessions new]
       "ログインするとイベント一覧に進みます。"
     when %w[events new]
       "ログインするとイベントの作成画面に進みます。"
     when %w[events show]
-      event = Event.find_by(id: route[:id])
+      event = Event.find_by(id: route[:id]) if route[:id].to_s.match?(/\A\d+\z/)
       event ? event_destination_hint(event) : "ログインすると元の画面に戻ります。"
     else
       "ログインすると元の画面に戻ります。"
@@ -28,6 +30,6 @@ module SessionsHelper
     hint = "ログインすると『#{event.name}』の画面に戻ります。"
     return hint if event.cancelled? || event.ended?
 
-    "#{hint}参加の申し込みはまだなので、戻った画面のボタンから申し込んでください。"
+    "#{hint}参加するには、戻った画面のボタンから申し込んでください。"
   end
 end
