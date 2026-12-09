@@ -110,15 +110,16 @@ RSpec.describe "Events", type: :request do
       end
 
       it '終了したイベントには参加者だったときだけ参加したと出す' do
-        create(:participation, event: past_event, user:)
-        waitlisted_past = create(:event, start_at: Time.zone.local(2020, 2, 1, 19), end_at: Time.zone.local(2020, 2, 1, 21))
+        attended_past = create(:event, start_at: 3.hours.ago, end_at: 2.hours.ago)
+        create(:participation, event: attended_past, user:)
+        waitlisted_past = create(:event, start_at: 5.hours.ago, end_at: 4.hours.ago)
         create(:participation, event: waitlisted_past, user:, waitlisted: true)
-        other_past = create(:event, start_at: Time.zone.local(2020, 3, 1, 19), end_at: Time.zone.local(2020, 3, 1, 21))
+        other_past = create(:event, start_at: 7.hours.ago, end_at: 6.hours.ago)
         create(:participation, event: other_past, user: create(:user))
 
         get events_path
 
-        expect(card_status(past_event)).to eq '参加した'
+        expect(card_status(attended_past)).to eq '参加した'
         expect(card_status(waitlisted_past)).to be_nil
         expect(card_status(other_past)).to be_nil
       end
