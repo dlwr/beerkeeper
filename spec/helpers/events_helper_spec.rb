@@ -96,6 +96,12 @@ RSpec.describe EventsHelper, type: :helper do
       expect(html.to_s).not_to include('javascript:')
     end
 
+    it '入れ子が深すぎて変換できないときは、プレーンテキストとして出す' do
+      [ 500, 1000 ].each do |depth|
+        expect(render("#{'>' * depth}本文").text).to include('本文')
+      end
+    end
+
     it '画像は埋め込まない' do
       expect(render('![地図](https://example.com/map.png)').css('img')).to be_empty
     end

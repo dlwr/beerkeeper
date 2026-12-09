@@ -116,6 +116,8 @@ module EventsHelper
     html = Commonmarker.to_html(text.to_s, options: MARKDOWN_OPTIONS, plugins: { syntax_highlighter: nil })
     links = Loofah.html5_fragment(html).scrub!(:targetblank).scrub!(:nofollow).scrub!(:noopener).to_s
     tag.div(sanitize(links, tags: MARKDOWN_TAGS, attributes: %w[href target rel start align]), class: "markdown")
+  rescue Commonmarker::NestingDepthExceededError, ArgumentError
+    format_with_links(text)
   end
 
   def event_share_description(event)
